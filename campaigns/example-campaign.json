@@ -1,0 +1,19 @@
+{
+  "name": "perfumer-lab-exploration",
+  "basePrompt": "A cinematic portrait of a futuristic perfumer in a mirrored laboratory, tactile glass reflections, premium editorial photography, high material realism.",
+  "count": 24,
+  "note": "Keep the luxury mood, but explore colder palettes, more haze, and stronger tactile materials.",
+  "image": {
+    "size": "1024x1024",
+    "quality": "medium",
+    "background": "auto",
+    "outputFormat": "png",
+    "concurrency": 3
+  },
+  "prompt": {
+    "replicasPerPrompt": 3,
+    "batchSize": 8,
+    "includeBasePrompt": true,
+    "variationStrength": "balanced"
+  }
+}

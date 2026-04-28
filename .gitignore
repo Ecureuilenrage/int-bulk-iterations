@@ -1,0 +1,12 @@
+node_modules/
+dist/
+
+storage/campaigns/
+!storage/.gitkeep
+
+.DS_Store
+Thumbs.db
+
+.env
+storage
+.env.local

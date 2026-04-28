@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenAI Image Iterations</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="backdrop backdrop-a"></div>
+    <div class="backdrop backdrop-b"></div>
+
+    <div class="shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">OpenAI Batch Studio</p>
+          <h1>Exploration visuelle en lot, avec vraies iterations.</h1>
+          <p class="lede">
+            Cette application prepare des variations de prompts, lance des generations
+            OpenAI en masse, stocke les images localement puis vous laisse repartir des
+            favoris pour affiner la direction.
+          </p>
+        </div>
+
+        <div class="hero-status panel">
+          <div class="status-row">
+            <span>Etat API</span>
+            <strong id="api-status">Verification...</strong>
+          </div>
+          <div class="status-row">
+            <span>Modele image</span>
+            <strong id="default-image-model">-</strong>
+          </div>
+          <div class="status-row">
+            <span>Modele prompt</span>
+            <strong id="default-prompt-model">-</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel form-panel">
+          <div class="panel-head">
+            <h2>Nouvelle campagne</h2>
+            <p>Repetez un meme prompt, variez-le intelligemment, puis raffinez.</p>
+          </div>
+
+          <form id="campaign-form" class="stack">
+            <label>
+              <span>Nom</span>
+              <input type="text" name="name" placeholder="Portrait editorial chrome" />
+            </label>
+
+            <label>
+              <span>Prompt de base</span>
+              <textarea
+                name="basePrompt"
+                rows="7"
+                required
+                placeholder="Exemple: A cinematic portrait of a futuristic perfumer in a mirrored laboratory, tactile details, premium editorial photography."
+              ></textarea>
+            </label>
+
+            <label>
+              <span>Note creative</span>
+              <textarea
+                name="note"
+                rows="3"
+                placeholder="Exemple: pousser vers des couleurs froides, garder une sensation luxe mais moins sterile."
+              ></textarea>
+            </label>
+
+            <div class="grid grid-2">
+              <label>
+                <span>Nombre d'images</span>
+                <input type="number" name="count" min="1" max="5000" />
+              </label>
+
+              <label>
+                <span>Replicas par prompt</span>
+                <input type="number" name="replicasPerPrompt" min="1" max="20" />
+              </label>
+            </div>
+
+            <div class="grid grid-2">
+              <label>
+                <span>Batch variations</span>
+                <input type="number" name="batchSize" min="1" max="40" />
+              </label>
+
+              <label>
+                <span>Intensite</span>
+                <select name="variationStrength">
+                  <option value="conservative">Conservative</option>
+                  <option value="balanced" selected>Balanced</option>
+                  <option value="wild">Wild</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="grid grid-2">
+              <label>
+                <span>Concurrence image</span>
+                <input type="number" name="concurrency" min="1" max="20" />
+              </label>
+
+              <label class="checkbox">
+                <input type="checkbox" name="includeBasePrompt" checked />
+                <span>Inclure le prompt exact comme reference</span>
+              </label>
+            </div>
+
+            <div class="grid grid-2">
+              <label>
+                <span>Taille</span>
+                <select name="size">
+                  <option value="1024x1024">1024x1024</option>
+                  <option value="1536x1024">1536x1024</option>
+                  <option value="1024x1536">1024x1536</option>
+                  <option value="auto">auto</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Qualite</span>
+                <select name="quality">
+                  <option value="low">low</option>
+                  <option value="medium" selected>medium</option>
+                  <option value="high">high</option>
+                  <option value="auto">auto</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="grid grid-2">
+              <label>
+                <span>Fond</span>
+                <select name="background">
+                  <option value="auto" selected>auto</option>
+                  <option value="opaque">opaque</option>
+                  <option value="transparent">transparent</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Format</span>
+                <select name="outputFormat">
+                  <option value="png" selected>png</option>
+                  <option value="jpeg">jpeg</option>
+                  <option value="webp">webp</option>
+                </select>
+              </label>
+            </div>
+
+            <button class="primary-button" type="submit">Lancer la campagne</button>
+          </form>
+        </section>
+
+        <aside class="panel sidebar-panel">
+          <div class="panel-head">
+            <h2>Campagnes</h2>
+            <p>Historique local des runs et de leurs variantes.</p>
+          </div>
+
+          <div id="campaign-list" class="campaign-list"></div>
+        </aside>
+
+        <section class="panel workspace-panel">
+          <div class="workspace-head">
+            <div>
+              <p class="eyebrow">Galerie</p>
+              <h2 id="workspace-title">Selectionnez une campagne</h2>
+              <p id="workspace-subtitle" class="workspace-subtitle">
+                Les generations apparaissent ici avec leur prompt, leur focus et leurs favoris.
+              </p>
+            </div>
+
+            <div class="workspace-actions">
+              <button id="resume-button" class="secondary-button" type="button" disabled>
+                Reprendre
+              </button>
+            </div>
+          </div>
+
+          <div id="campaign-summary" class="summary-grid"></div>
+
+          <div class="refine-strip">
+            <div class="refine-copy">
+              <p class="eyebrow">Iteration</p>
+              <h3>Relancez depuis vos favoris</h3>
+              <p>
+                Selectionnez une ou plusieurs images favorites, ajoutez une nouvelle
+                direction puis creez une campagne enfant.
+              </p>
+            </div>
+
+            <div class="refine-controls">
+              <label>
+                <span>Note de raffinement</span>
+                <textarea
+                  id="refine-note"
+                  rows="3"
+                  placeholder="Exemple: garder le cadrage de l'image 12 mais pousser la matiere et la brume."
+                ></textarea>
+              </label>
+              <div class="grid grid-2">
+                <label>
+                  <span>Nombre d'images</span>
+                  <input id="refine-count" type="number" min="1" max="5000" />
+                </label>
+                <button id="refine-button" class="primary-button" type="button" disabled>
+                  Raffiner depuis les favoris
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <label class="checkbox">
+              <input id="favorites-only" type="checkbox" />
+              <span>Afficher seulement les favoris</span>
+            </label>
+            <p id="favorites-count" class="muted">0 favori selectionne</p>
+            <button id="export-favorites" class="secondary-button" type="button" disabled>
+              Exporter les favoris
+            </button>
+          </div>
+
+          <div id="gallery" class="gallery empty-state">
+            Lancez une campagne pour voir apparaitre la galerie.
+          </div>
+
+          <div class="log-panel">
+            <div class="panel-head compact">
+              <h3>Journal</h3>
+            </div>
+            <div id="log-list" class="log-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="lightbox" class="lightbox">
+      <form method="dialog" class="lightbox-shell">
+        <button class="lightbox-close" type="submit">Fermer</button>
+        <img id="lightbox-image" alt="Preview" />
+        <p id="lightbox-caption"></p>
+      </form>
+    </dialog>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
